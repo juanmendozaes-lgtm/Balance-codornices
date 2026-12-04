@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ensayo 5+5 Días y Balance Nutricional — 2 Codornices</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js con respaldo automático si no hay conexión -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#16a34a',
+              600: '#15803d',
+              700: '#166534',
+            },
+            amberwarm: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              500: '#d97706',
+              600: '#b45309',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Ajustes suaves para inputs numéricos y barras de progreso */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.6;
+    }
+    .bar-transition {
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s ease;
+    }
+    .tab-btn-active {
+      background-color: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Barra de notificación no intrusiva (reemplaza alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Encabezado principal -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100 border border-amber-200 flex items-center justify-center text-2xl shrink-0" aria-hidden="true">
+          🐦
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+              Ensayo 5+5 Días y Balance Nutricional de 2 Codornices
+            </h1>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+              2 Codornices · 10 Días
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Comparación de dieta, balance nutricional y comportamiento: 5 días con Alimento A vs. 5 días con Alimento B
+          </p>
+        </div>
+      </div>
+
+      <!-- Acciones rápidas superiores -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <span
+          id="save-status-badge"
+          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200"
+        >
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="save-status-text">Guardado automáticamente</span>
+        </span>
+        <button
+          type="button"
+          id="btn-save-now"
+          class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer"
+        >
+          💾 Guardar ahora
+        </button>
+        <button
+          type="button"
+          id="btn-load-demo"
+          class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-200 transition cursor-pointer"
+        >
+          📊 Cargar ejemplo 5+5 días
+        </button>
+        <button
+          type="button"
+          id="btn-export-json"
+          class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer"
+        >
+          ⬇ JSON
+        </button>
+        <button
+          type="button"
+          id="btn-export-csv"
+          class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer"
+        >
+          ⬇ CSV
+        </button>
+        <label
+          for="import-json-input"
+          class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer"
+        >
+          ⬆ Importar JSON
+          <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" />
+        </label>
+        <button
+          type="button"
+          id="btn-reset-all"
+          class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
+        >
+          ↺ Restablecer ejemplo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Gestor de ensayos y respaldos en localStorage -->
+    <section aria-labelledby="trials-vault-heading" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <h2 id="trials-vault-heading" class="text-lg font-bold text-slate-900">
+            Mis Ensayos Guardados en este Navegador
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Crea un ensayo limpio para iniciar otra prueba de 5+5 días o guarda copias con nombre y fecha sin perder tus registros anteriores
+          </p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            id="btn-new-clean-trial"
+            class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            + Nuevo ensayo limpio
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <div class="md:col-span-5">
+          <label for="trial-name-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+            Nombre del ensayo actual
+          </label>
+          <input
+            type="text"
+            id="trial-name-input"
+            placeholder="Ej. Ensayo 1 - Noviembre (Lote 2 codornices)"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 outline-none focus:border-emerald-600"
+          />
+        </div>
+        <div class="md:col-span-4">
+          <label for="saved-trials-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+            Ensayos guardados
+          </label>
+          <select
+            id="saved-trials-select"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 outline-none focus:border-emerald-600"
+          >
+            <option value="">-- Selecciona un ensayo guardado --</option>
+          </select>
+        </div>
+        <div class="md:col-span-3 flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            id="btn-save-trial-snapshot"
+            class="flex-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer"
+          >
+            Guardar copia
+          </button>
+          <button
+            type="button"
+            id="btn-load-trial-snapshot"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer"
+          >
+            Cargar
+          </button>
+          <button
+            type="button"
+            id="btn-delete-trial-snapshot"
+            class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition cursor-pointer"
+          >
+            Eliminar
+          </button>
+        </div>
+      </div>
+
+      <div id="saved-trials-list" class="flex flex-wrap gap-2 pt-1">
+        <!-- Chips de ensayos guardados generados vía JS -->
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 1: DISEÑO DEL ENSAYO DE 5 DÍAS + 5 DÍAS Y REQUERIMIENTOS
+         ===================================================================== -->
+    <section aria-labelledby="trial-heading" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Configuración del ensayo 5+5 -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 id="trial-heading" class="text-lg font-bold text-slate-900">1. Diseño del Ensayo (5 + 5 Días)</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Lote fijo de 2 codornices en dos bloques de 5 días</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-slate-100 text-xs font-bold text-slate-800">2 aves</span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="order-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                Secuencia de Periodos (5 días + 5 días)
+              </label>
+              <select
+                id="order-select"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none"
+              >
+                <option value="AB">Periodo 1 (Días 1–5): Alimento A → Periodo 2 (Días 6–10): Alimento B</option>
+                <option value="BA">Periodo 1 (Días 1–5): Alimento B → Periodo 2 (Días 6–10): Alimento A</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="stage-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Etapa Productiva
+                </label>
+                <select
+                  id="stage-select"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none"
+                >
+                  <option value="inicio">Inicio / Crecimiento</option>
+                  <option value="postura">Postura</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="intake-per-bird-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Consumo Meta / Ave (g/día)
+                </label>
+                <input
+                  type="number"
+                  id="intake-per-bird-input"
+                  min="4"
+                  max="80"
+                  step="0.5"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none"
+                />
+                <p id="target-two-birds-hint" class="text-[11px] text-slate-400 mt-1">Meta 2 aves: -- g/día</p>
+              </div>
+            </div>
+
+            <div id="period-sequence-summary" class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 space-y-1">
+              <!-- Actualizado dinámicamente -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rangos nutricionales de referencia editables -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">
+              Rangos de Referencia — <span id="req-stage-label" class="text-emerald-700">Postura</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Proteína cruda, energía metabolizable, calcio, fósforo disponible y fibra (editables)
+            </p>
+          </div>
+          <button
+            type="button"
+            id="btn-restore-stage-req"
+            class="self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            Restaurar etapa
+          </button>
+        </div>
+
+        <div id="requirements-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+          <!-- Renderizado vía JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 2: DEFINICIÓN Y BALANCE NUTRICIONAL DE ALIMENTO A Y ALIMENTO B
+         ===================================================================== -->
+    <section aria-labelledby="feeds-heading" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h2 id="feeds-heading" class="text-xl font-bold text-slate-900">
+            2. Definición y Balance Nutricional: Alimento A vs. Alimento B
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Formula por ingredientes o ingresa el perfil nutricional directo; calcula el aporte diario y el acumulado de 5 días para 2 codornices
+          </p>
+        </div>
+
+        <!-- Selector de alimento activo para editar -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start">
+          <button
+            type="button"
+            id="tab-feed-A"
+            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer tab-btn-active"
+          >
+            🌾 Alimento A
+          </button>
+          <button
+            type="button"
+            id="tab-feed-B"
+            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-700 hover:text-slate-900"
+          >
+            🌿 Alimento B
+          </button>
+        </div>
+      </div>
+
+      <!-- Comparativa rápida lado a lado del perfil nutricional y acumulado 5 días (2 aves) -->
+      <div id="feeds-side-by-side" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Generado vía JS -->
+      </div>
+
+      <!-- Editor detallado del alimento seleccionado (A o B) -->
+      <div id="active-feed-editor" class="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5 space-y-4">
+        <!-- Generado vía JS -->
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 3: REGISTRO DIARIO Y SEGUIMIENTO DE COMPORTAMIENTO (DÍAS 1–10)
+         ===================================================================== -->
+    <section aria-labelledby="daily-log-heading" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <h2 id="daily-log-heading" class="text-xl font-bold text-slate-900">
+            3. Registro Diario y Seguimiento de Comportamiento (Días 1–5 y Días 6–10)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Registra consumo de alimento (g) y agua (mL) para las 2 codornices, peso corporal promedio (g), huevos, salud y puntaje/observaciones de comportamiento (1–5)
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            id="btn-sync-intake-from-feeds"
+            class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-semibold transition cursor-pointer"
+          >
+            ↻ Usar ración (g) de Alimento A y B en días
+          </button>
+          <button
+            type="button"
+            id="btn-clear-daily-logs"
+            class="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer"
+          >
+            Limpiar registros diarios
+          </button>
+        </div>
+      </div>
+
+      <!-- Leyenda de escala de comportamiento -->
+      <div class="rounded-xl bg-slate-50 border border-slate-200 px-4 py-2.5 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+        <span><strong>Puntaje Comportamiento (1–5):</strong> 1 = Letargia/picaje/estrés alto · 3 = Normal · 5 = Muy activa, buen apetito y excretas firmes</span>
+        <span class="font-semibold text-slate-800">División: Días 1–5 (Periodo 1) | Días 6–10 (Periodo 2)</span>
+      </div>
+
+      <!-- Tabla diaria responsive para los 10 días -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+          <thead class="bg-slate-50 text-slate-600 font-bold">
+            <tr>
+              <th scope="col" class="py-3 px-2.5 min-w-[72px]">Día</th>
+              <th scope="col" class="py-3 px-2.5 min-w-[115px]">Periodo / Alim.</th>
+              <th scope="col" class="py-3 px-2.5 min-w-[105px]">Consumo (g/2 aves)</th>
+              <th scope="col" class="py-3 px-2.5 min-w-[100px]">Peso prom. (g)</th>
+              <th scope="col" class="py-3 px-2.5 min-w-[85px]">Huevos (und)</th>
+              <th scope="col" class="py-3 px-2.5 min-w-[95px]">Agua (mL)</th>
+              <th scope="col" class="py-3 px-2.5 min-w-[95px]">Salud / Mort.</th>
+              <th scope="col" class="py-3 px-2.5 min-w-[85px]">Comp. (1–5)</th>
+              <th scope="col" class="py-3 px-2.5 min-w-[220px]">Observaciones (actividad, picaje, apetito, excretas)</th>
+            </tr>
+          </thead>
+          <tbody id="daily-log-tbody" class="divide-y divide-slate-100 bg-white">
+            <!-- Generado vía JS para Días 1 a 10 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 4: COMPARATIVA PERIODO 5 DÍAS A VS. PERIODO 5 DÍAS B
+         ===================================================================== -->
+    <section aria-labelledby="compare-heading" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 id="compare-heading" class="text-xl font-bold text-slate-900">
+            4. Comparativa: 5 Días con Alimento A vs. 5 Días con Alimento B
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Promedios, diferencias absolutas/porcentuales, evolución diaria (Días 1–10 con divisor en Día 5) y lectura automática
+          </p>
+        </div>
+      </div>
+
+      <!-- Tarjetas KPI comparativas -->
+      <div id="comparison-kpis-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        <!-- Generado vía JS -->
+      </div>
+
+      <!-- Gráficos interactivos: Evolución diaria (1-10) y Promedios 5 días A vs B -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Evolución Diaria (Días 1–10)</h3>
+              <p class="text-xs text-slate-500">Línea divisoria entre Día 5 y Día 6 (cambio de bloque de 5 días)</p>
+            </div>
+            <select id="daily-chart-metric" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none">
+              <option value="intake">Consumo (g/2 aves)</option>
+              <option value="weight">Peso corporal prom. (g)</option>
+              <option value="behavior">Comportamiento (1–5)</option>
+              <option value="eggs">Huevos diarios (und)</option>
+              <option value="water">Consumo de agua (mL)</option>
+            </select>
+          </div>
+          <div id="daily-chart-wrapper" class="relative h-64 w-full">
+            <canvas id="daily-evolution-canvas"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Promedio 5 Días: Alimento A vs. Alimento B</h3>
+              <p class="text-xs text-slate-500">Comparación directa de variables clave entre ambos tratamientos</p>
+            </div>
+            <select id="period-chart-mode" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none">
+              <option value="behavior_intake">Consumo, Agua y Comp. (1–5)</option>
+              <option value="nutrition">Proteína (%), Calcio (%) y Fósforo (%)</option>
+              <option value="energy">Energía Metabolizable (×100 kcal/kg)</option>
+            </select>
+          </div>
+          <div id="period-chart-wrapper" class="relative h-64 w-full">
+            <canvas id="period-averages-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla resumen comparativa 5 días A vs 5 días B -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
+        <h3 class="text-base font-bold text-slate-900 mb-3">Tabla Resumen Comparativa (Bloques de 5 Días)</h3>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-xs sm:text-sm">
+            <thead class="bg-slate-50 text-slate-600 font-semibold">
+              <tr>
+                <th scope="col" class="py-3 px-3.5">Variable / Indicador</th>
+                <th scope="col" class="py-3 px-3.5">5 Días Alimento A</th>
+                <th scope="col" class="py-3 px-3.5">5 Días Alimento B</th>
+                <th scope="col" class="py-3 px-3.5">Diferencia (B − A)</th>
+                <th scope="col" class="py-3 px-3.5">Variación (%)</th>
+              </tr>
+            </thead>
+            <tbody id="summary-comparison-tbody" class="divide-y divide-slate-100 bg-white">
+              <!-- Generado vía JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Lectura automática del comportamiento y balance nutricional -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-lg" aria-hidden="true">🔎</span>
+          <h3 class="text-base font-bold text-slate-900">Lectura Automática del Comportamiento y Balance (5+5 Días)</h3>
+        </div>
+        <div id="auto-interpretation-box" class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <!-- Generado vía JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="bg-white border-t border-slate-200 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Ensayo comparativo de 5 días + 5 días y balance nutricional para 2 codornices.</span>
+      <span>Persistencia automática en <code>localStorage</code> y exportación JSON/CSV.</span>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * ============================================================================
+     * ENSAYO COMPARATIVO 5+5 DÍAS Y BALANCE NUTRICIONAL DE 2 CODORNICES
+     * - Diseño de ensayo: 5 días con Alimento A y 5 días con Alimento B (orden AB o BA)
+     * - Alimento A y Alimento B: modo formulación por ingredientes o perfil directo
+     * - Registro diario (Días 1 a 10): consumo, peso, huevos, agua, salud, comportamiento
+     * - Comparativa: KPIs, gráficos (Chart.js con respaldo SVG/HTML), tabla y lectura automática
+     * ============================================================================
+     */
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'quail_5x5_trial_balancer_v1';
+      const VAULT_STORAGE_KEY = 'quail_5x5_saved_trials_vault_v1';
+
+      const DEFAULT_REQUIREMENTS = {
+        postura: {
+          label: 'Postura',
+          defaultIntakePerBird: 24,
+          protein: { min: 20.0, max: 23.5, unit: '%', name: 'Proteína Cruda' },
+          energy: { min: 2700, max: 2900, unit: 'kcal/kg', name: 'Energía Metab.' },
+          calcium: { min: 2.50, max: 3.20, unit: '%', name: 'Calcio' },
+          phosphorus: { min: 0.40, max: 0.55, unit: '%', name: 'Fósforo Disp.' },
+          fiber: { min: 2.5, max: 5.5, unit: '%', name: 'Fibra Cruda' }
+        },
+        inicio: {
+          label: 'Inicio / Crecimiento',
+          defaultIntakePerBird: 12,
+          protein: { min: 24.0, max: 28.0, unit: '%', name: 'Proteína Cruda' },
+          energy: { min: 2850, max: 3050, unit: 'kcal/kg', name: 'Energía Metab.' },
+          calcium: { min: 0.80, max: 1.20, unit: '%', name: 'Calcio' },
+          phosphorus: { min: 0.45, max: 0.65, unit: '%', name: 'Fósforo Disp.' },
+          fiber: { min: 2.0, max: 4.5, unit: '%', name: 'Fibra Cruda' }
+        }
+      };
+
+      function cloneDeep(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function safeNum(val, fallback = 0) {
+        const n = parseFloat(val);
+        return Number.isFinite(n) ? n : fallback;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const styles = {
+          success: 'bg-emerald-900 text-white border-emerald-700',
+          warning: 'bg-amber-900 text-white border-amber-700',
+          info: 'bg-slate-900 text-white border-slate-700'
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto border rounded-xl px-4 py-3 text-xs sm:text-sm font-medium shadow-lg transition-all ${styles[type] || styles.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          setTimeout(() => toast.remove(), 220);
+        }, 2800);
+      }
+
+      // Crea un alimento con modo formulación ('ingredients') o directo ('direct')
+      function createFeedA() {
+        return {
+          code: 'A',
+          name: 'Alimento A (Fórmula Estándar)',
+          mode: 'ingredients',
+          dailyGramsTwoBirds: 48, // g/día para 2 codornices (24 g/ave)
+          ingredients: [
+            { name: 'Maíz molido', grams: 24.5, protein: 8.5, energy: 3350, calcium: 0.02, phosphorus: 0.08, fiber: 2.2, pricePerKg: 1.8 },
+            { name: 'Harina de soya', grams: 13.8, protein: 46.0, energy: 2450, calcium: 0.25, phosphorus: 0.28, fiber: 3.8, pricePerKg: 3.4 },
+            { name: 'Salvado de trigo', grams: 5.2, protein: 14.5, energy: 2100, calcium: 0.10, phosphorus: 0.16, fiber: 8.5, pricePerKg: 1.5 },
+            { name: 'Carbonato de calcio', grams: 3.5, protein: 0.0, energy: 0, calcium: 38.0, phosphorus: 0.0, fiber: 0.0, pricePerKg: 1.2 },
+            { name: 'Premezcla vit-min', grams: 0.5, protein: 0.0, energy: 0, calcium: 14.0, phosphorus: 8.5, fiber: 0.0, pricePerKg: 9.5 },
+            { name: 'Aceite vegetal', grams: 0.5, protein: 0.0, energy: 8800, calcium: 0.0, phosphorus: 0.0, fiber: 0.0, pricePerKg: 5.2 }
+          ],
+          directProfile: {
+            protein: 21.2,
+            energy: 2810,
+            calcium: 2.85,
+            phosphorus: 0.46,
+            fiber: 3.6,
+            pricePerKg: 2.35
+          }
+        };
+      }
+
+      function createFeedB() {
+        return {
+          code: 'B',
+          name: 'Alimento B (Mayor Fibra / Menor Proteína)',
+          mode: 'ingredients',
+          dailyGramsTwoBirds: 48,
+          ingredients: [
+            { name: 'Maíz molido', grams: 21.0, protein: 8.5, energy: 3350, calcium: 0.02, phosphorus: 0.08, fiber: 2.2, pricePerKg: 1.8 },
+            { name: 'Harina de soya', grams: 10.5, protein: 46.0, energy: 2450, calcium: 0.25, phosphorus: 0.28, fiber: 3.8, pricePerKg: 3.4 },
+            { name: 'Afrecho / Salvado alto en fibra', grams: 12.2, protein: 14.0, energy: 1950, calcium: 0.12, phosphorus: 0.15, fiber: 10.2, pricePerKg: 1.35 },
+            { name: 'Carbonato de calcio', grams: 3.4, protein: 0.0, energy: 0, calcium: 38.0, phosphorus: 0.0, fiber: 0.0, pricePerKg: 1.2 },
+            { name: 'Premezcla vit-min', grams: 0.5, protein: 0.0, energy: 0, calcium: 14.0, phosphorus: 8.5, fiber: 0.0, pricePerKg: 9.5 },
+            { name: 'Aceite vegetal', grams: 0.4, protein: 0.0, energy: 8800, calcium: 0.0, phosphorus: 0.0, fiber: 0.0, pricePerKg: 5.2 }
+          ],
+          directProfile: {
+            protein: 17.6,
+            energy: 2630,
+            calcium: 2.75,
+            phosphorus: 0.42,
+            fiber: 5.8,
+            pricePerKg: 1.98
+          }
+        };
+      }
+
+      // Genera registros diarios para Días 1 a 10
+      // Si withDemoData = true, carga un ejemplo realista de 5 días con A y 5 días con B
+      function createDailyLogs(order = 'AB', withDemoData = true) {
+        const demoRows = [
+          // Días 1-5 (Periodo 1)
+          { day: 1, intakeGrams: 47.0, weightAvg: 182, eggs: 1, waterMl: 92, health: 'Normal (0 mort.)', behaviorScore: 4.5, notes: 'Buen apetito desde el inicio, actividad normal y excretas firmes.' },
+          { day: 2, intakeGrams: 48.0, weightAvg: 183, eggs: 2, waterMl: 95, health: 'Normal (0 mort.)', behaviorScore: 4.6, notes: 'Activas, sin picaje, postura regular de 2 huevos.' },
+          { day: 3, intakeGrams: 48.5, weightAvg: 184, eggs: 2, waterMl: 96, health: 'Normal (0 mort.)', behaviorScore: 4.7, notes: 'Excelente consumo de ración, plumaje limpio y comportamiento tranquilo.' },
+          { day: 4, intakeGrams: 47.5, weightAvg: 185, eggs: 1, waterMl: 94, health: 'Normal (0 mort.)', behaviorScore: 4.4, notes: 'Buen dinamismo, consumo estable de agua y alimento.' },
+          { day: 5, intakeGrams: 48.0, weightAvg: 186, eggs: 2, waterMl: 95, health: 'Normal (0 mort.)', behaviorScore: 4.6, notes: 'Cierre del primer bloque de 5 días con peso y vitalidad estables.' },
+          // Días 6-10 (Periodo 2 - tras cambio de alimento)
+          { day: 6, intakeGrams: 43.0, weightAvg: 185, eggs: 1, waterMl: 88, health: 'Normal (0 mort.)', behaviorScore: 3.6, notes: 'Ligera selección del alimento al notar cambio; menor apetito inicial.' },
+          { day: 7, intakeGrams: 42.5, weightAvg: 184, eggs: 1, waterMl: 86, health: 'Observación leve', behaviorScore: 3.4, notes: 'Consumo algo reducido, leve inquietud y excretas ligeramente más blandas.' },
+          { day: 8, intakeGrams: 42.0, weightAvg: 183, eggs: 1, waterMl: 85, health: 'Normal (0 mort.)', behaviorScore: 3.5, notes: 'Actividad moderada, menor postura (1 huevo/día).' },
+          { day: 9, intakeGrams: 41.5, weightAvg: 182, eggs: 1, waterMl: 84, health: 'Observación leve', behaviorScore: 3.3, notes: 'Se observa algún picaje leve entre las 2 aves y consumo menor.' },
+          { day: 10, intakeGrams: 41.0, weightAvg: 181, eggs: 0, waterMl: 83, health: 'Normal (0 mort.)', behaviorScore: 3.4, notes: 'Cierre del segundo bloque de 5 días con leve pérdida de peso y menor postura.' }
+        ];
+
+        return Array.from({ length: 10 }, (_, i) => {
+          const day = i + 1;
+          const period = day <= 5 ? 1 : 2;
+          const assignedFeed = period === 1 ? order[0] : order[1];
+          const demo = demoRows[i];
+
+          if (withDemoData) {
+            return {
+              day,
+              period,
+              assignedFeed,
+              intakeGrams: demo.intakeGrams,
+              weightAvg: demo.weightAvg,
+              eggs: demo.eggs,
+              waterMl: demo.waterMl,
+              health: demo.health,
+              behaviorScore: demo.behaviorScore,
+              notes: demo.notes
+            };
+          }
+
+          return {
+            day,
+            period,
+            assignedFeed,
+            intakeGrams: 48,
+            weightAvg: 182,
+            eggs: 1,
+            waterMl: 90,
+            health: 'Normal (0 mort.)',
+            behaviorScore: 4.0,
+            notes: ''
+          };
+        });
+      }
+
+      function createInitialState(withDemoData = true) {
+        const order = 'AB';
+        const stage = 'postura';
+        return {
+          trialName: withDemoData ? 'Ensayo de ejemplo (5+5 días)' : 'Nuevo ensayo 5+5 días',
+          birdsCount: 2,
+          order,
+          stage,
+          intakePerBird: DEFAULT_REQUIREMENTS[stage].defaultIntakePerBird,
+          activeFeedTab: 'A',
+          requirements: cloneDeep(DEFAULT_REQUIREMENTS),
+          feeds: {
+            A: createFeedA(),
+            B: createFeedB()
+          },
+          dailyLogs: createDailyLogs(order, withDemoData)
+        };
+      }
+
+      let state = loadState();
+      let savedTrials = loadSavedTrialsVault();
+      let lastSavedLabel = formatTimeNow();
+      let pendingConfirmAction = null;
+      let dailyChartInstance = null;
+      let periodChartInstance = null;
+
+      function formatTimeNow() {
+        const now = new Date();
+        return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+
+      function formatDateTimeNow() {
+        const now = new Date();
+        return now.toLocaleString([], {
+          year: 'numeric',
+          month: 'short',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+
+      function updateSaveStatusUI(customText = null) {
+        const el = document.getElementById('save-status-text');
+        if (!el) return;
+        el.textContent = customText || `Guardado automáticamente · ${lastSavedLabel}`;
+      }
+
+      // Modal/banner de confirmación en pantalla (sin usar confirm())
+      function requestConfirmation(message, onConfirm) {
+        pendingConfirmAction = onConfirm;
+        const container = document.getElementById('toast-container');
+        if (!container) {
+          if (typeof onConfirm === 'function') onConfirm();
+          return;
+        }
+        const existing = document.getElementById('confirm-dialog-card');
+        if (existing) existing.remove();
+
+        const card = document.createElement('div');
+        card.id = 'confirm-dialog-card';
+        card.className = 'pointer-events-auto bg-slate-900 text-white border border-slate-700 rounded-2xl p-4 shadow-xl space-y-3';
+        card.innerHTML = `
+          <p class="text-xs sm:text-sm font-medium leading-snug">${escapeHtml(message)}</p>
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" id="confirm-cancel-btn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold cursor-pointer">
+              Cancelar
+            </button>
+            <button type="button" id="confirm-accept-btn" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
+              Confirmar
+            </button>
+          </div>
+        `;
+        container.prepend(card);
+
+        card.querySelector('#confirm-cancel-btn')?.addEventListener('click', () => {
+          pendingConfirmAction = null;
+          card.remove();
+        });
+
+        card.querySelector('#confirm-accept-btn')?.addEventListener('click', () => {
+          const fn = pendingConfirmAction;
+          pendingConfirmAction = null;
+          card.remove();
+          if (typeof fn === 'function') fn();
+        });
+      }
+
+      function normalizeState(parsed, fallback) {
+        const order = (parsed.order === 'BA') ? 'BA' : 'AB';
+        const logs = Array.isArray(parsed.dailyLogs) && parsed.dailyLogs.length === 10
+          ? parsed.dailyLogs.map((row, idx) => ({
+              day: idx + 1,
+              period: idx < 5 ? 1 : 2,
+              assignedFeed: idx < 5 ? order[0] : order[1],
+              intakeGrams: safeNum(row.intakeGrams, 48),
+              weightAvg: safeNum(row.weightAvg, 182),
+              eggs: Math.max(0, Math.round(safeNum(row.eggs, 0))),
+              waterMl: Math.max(0, safeNum(row.waterMl, 90)),
+              health: row.health || 'Normal (0 mort.)',
+              behaviorScore: Math.min(5, Math.max(1, safeNum(row.behaviorScore, 4))),
+              notes: row.notes || ''
+            }))
+          : createDailyLogs(order, true);
+
+        return {
+          trialName: typeof parsed.trialName === 'string' && parsed.trialName.trim()
+            ? parsed.trialName.trim()
+            : fallback.trialName,
+          birdsCount: 2,
+          order,
+          stage: DEFAULT_REQUIREMENTS[parsed.stage] ? parsed.stage : fallback.stage,
+          intakePerBird: safeNum(parsed.intakePerBird, fallback.intakePerBird),
+          activeFeedTab: parsed.activeFeedTab === 'B' ? 'B' : 'A',
+          requirements: parsed.requirements || cloneDeep(DEFAULT_REQUIREMENTS),
+          feeds: {
+            A: parsed.feeds?.A || createFeedA(),
+            B: parsed.feeds?.B || createFeedB()
+          },
+          dailyLogs: logs
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const fallback = createInitialState(true);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return normalizeState(parsed, fallback);
+        } catch (err) {
+          console.error('Error al cargar estado:', err);
+          return createInitialState(true);
+        }
+      }
+
+      function loadSavedTrialsVault() {
+        try {
+          const raw = localStorage.getItem(VAULT_STORAGE_KEY);
+          if (!raw) return [];
+          const list = JSON.parse(raw);
+          return Array.isArray(list) ? list : [];
+        } catch (err) {
+          console.error('Error al cargar ensayos guardados:', err);
+          return [];
+        }
+      }
+
+      function persistVault() {
+        try {
+          localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(savedTrials));
+        } catch (err) {
+          console.error('Error al guardar bóveda de ensayos:', err);
+        }
+      }
+
+      function saveState(manual = false) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          lastSavedLabel = formatTimeNow();
+          updateSaveStatusUI(manual ? `Guardado manual · ${lastSavedLabel}` : `Guardado automáticamente · ${lastSavedLabel}`);
+          if (manual) {
+            showToast(`Información guardada en este navegador (${lastSavedLabel}).`, 'success');
+          }
+        } catch (err) {
+          console.error('Error al guardar en localStorage:', err);
+          updateSaveStatusUI('Error al guardar en localStorage');
+          showToast('No se pudo guardar en localStorage.', 'warning');
+        }
+      }
+
+      function renderTrialsVault() {
+        const nameInput = document.getElementById('trial-name-input');
+        const selectEl = document.getElementById('saved-trials-select');
+        const chipsEl = document.getElementById('saved-trials-list');
+
+        if (nameInput && document.activeElement !== nameInput) {
+          nameInput.value = state.trialName || '';
+        }
+
+        if (selectEl) {
+          const currentVal = selectEl.value;
+          selectEl.innerHTML = `<option value="">-- Ensayos guardados (${savedTrials.length}) --</option>` +
+            savedTrials.map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)} (${escapeHtml(t.savedAt)})</option>`).join('');
+          if (currentVal && savedTrials.some((t) => t.id === currentVal)) {
+            selectEl.value = currentVal;
+          }
+        }
+
+        if (chipsEl) {
+          if (savedTrials.length === 0) {
+            chipsEl.innerHTML = `<span class="text-xs text-slate-400">Aún no has guardado copias en la lista de ensayos. Tu ensayo activo se guarda automáticamente al editar.</span>`;
+          } else {
+            chipsEl.innerHTML = savedTrials.map((t) => `
+              <button type="button" data-quick-load="${escapeHtml(t.id)}"
+                class="quick-load-chip px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:border-emerald-300 border border-slate-200 text-xs font-semibold text-slate-800 transition cursor-pointer">
+                📁 ${escapeHtml(t.name)} <span class="text-[10px] text-slate-500 font-normal">· ${escapeHtml(t.savedAt)}</span>
+              </button>
+            `).join('');
+
+            chipsEl.querySelectorAll('.quick-load-chip').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-quick-load');
+                loadTrialFromVaultById(id);
+              });
+            });
+          }
+        }
+      }
+
+      function saveCurrentTrialToVault() {
+        const nameInput = document.getElementById('trial-name-input');
+        const typedName = (nameInput ? nameInput.value : state.trialName || '').trim();
+        const finalName = typedName || `Ensayo ${savedTrials.length + 1} (5+5 días)`;
+        state.trialName = finalName;
+
+        const snapshot = {
+          id: `trial_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          name: finalName,
+          savedAt: formatDateTimeNow(),
+          data: cloneDeep(state)
+        };
+
+        savedTrials.unshift(snapshot);
+        persistVault();
+        saveState(false);
+        renderTrialsVault();
+        showToast(`Copia "${finalName}" guardada en ensayos.`, 'success');
+      }
+
+      function loadTrialFromVaultById(id) {
+        if (!id) {
+          showToast('Selecciona un ensayo guardado de la lista.', 'warning');
+          return;
+        }
+        const entry = savedTrials.find((t) => t.id === id);
+        if (!entry || !entry.data) {
+          showToast('No se encontró el ensayo seleccionado.', 'warning');
+          return;
+        }
+        state = normalizeState(entry.data, createInitialState(false));
+        saveState(false);
+        renderAll();
+        showToast(`Ensayo "${entry.name}" cargado.`, 'success');
+      }
+
+      function deleteTrialFromVaultById(id) {
+        if (!id) {
+          showToast('Selecciona un ensayo guardado para eliminar.', 'warning');
+          return;
+        }
+        const entry = savedTrials.find((t) => t.id === id);
+        if (!entry) return;
+
+        requestConfirmation(`¿Eliminar el ensayo guardado "${entry.name}"? Esta acción no se puede deshacer.`, () => {
+          savedTrials = savedTrials.filter((t) => t.id !== id);
+          persistVault();
+          renderTrialsVault();
+          showToast(`Ensayo "${entry.name}" eliminado.`, 'info');
+        });
+      }
+
+      // Renderizado general
+      function renderAll() {
+        renderTrialsVault();
+        renderTrialDesign();
+        renderRequirements();
+        renderFeedsSection();
+        renderDailyLogsTable();
+        renderComparisonSection();
+        updateSaveStatusUI();
+      }
+
+      let state = loadState();
+      let dailyChartInstance = null;
+      let periodChartInstance = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createInitialState(true);
+          const parsed = JSON.parse(raw);
+          const fallback = createInitialState(true);
+          const order = (parsed.order === 'BA') ? 'BA' : 'AB';
+          const logs = Array.isArray(parsed.dailyLogs) && parsed.dailyLogs.length === 10
+            ? parsed.dailyLogs.map((row, idx) => ({
+                day: idx + 1,
+                period: idx < 5 ? 1 : 2,
+                assignedFeed: idx < 5 ? order[0] : order[1],
+                intakeGrams: safeNum(row.intakeGrams, 48),
+                weightAvg: safeNum(row.weightAvg, 182),
+                eggs: Math.max(0, Math.round(safeNum(row.eggs, 0))),
+                waterMl: Math.max(0, safeNum(row.waterMl, 90)),
+                health: row.health || 'Normal (0 mort.)',
+                behaviorScore: Math.min(5, Math.max(1, safeNum(row.behaviorScore, 4))),
+                notes: row.notes || ''
+              }))
+            : createDailyLogs(order, true);
+
+          return {
+            birdsCount: 2,
+            order,
+            stage: DEFAULT_REQUIREMENTS[parsed.stage] ? parsed.stage : fallback.stage,
+            intakePerBird: safeNum(parsed.intakePerBird, fallback.intakePerBird),
+            activeFeedTab: parsed.activeFeedTab === 'B' ? 'B' : 'A',
+            requirements: parsed.requirements || cloneDeep(DEFAULT_REQUIREMENTS),
+            feeds: {
+              A: parsed.feeds?.A || createFeedA(),
+              B: parsed.feeds?.B || createFeedB()
+            },
+            dailyLogs: logs
+          };
+        } catch (err) {
+          console.error('Error al cargar estado:', err);
+          return createInitialState(true);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Error al guardar en localStorage:', err);
+        }
+      }
+
+      // Calcula el perfil nutricional de un alimento (A o B) para la ración diaria de 2 codornices
+      function evaluateFeed(feed) {
+        if (feed.mode === 'direct') {
+          const grams = Math.max(0, safeNum(feed.dailyGramsTwoBirds, 48));
+          const dp = feed.directProfile || {};
+          const protein = safeNum(dp.protein, 0);
+          const energy = safeNum(dp.energy, 0);
+          const calcium = safeNum(dp.calcium, 0);
+          const phosphorus = safeNum(dp.phosphorus, 0);
+          const fiber = safeNum(dp.fiber, 0);
+          const pricePerKg = safeNum(dp.pricePerKg, 0);
+          const dailyCost = (grams / 1000) * pricePerKg;
+
+          return {
+            grams,
+            protein,
+            energy,
+            calcium,
+            phosphorus,
+            fiber,
+            dailyCost,
+            fiveDayGrams: grams * 5,
+            fiveDayCost: dailyCost * 5,
+            // Aporte absoluto en gramos o kcal para 2 aves en 1 día y en 5 días
+            dailyProteinG: grams * (protein / 100),
+            dailyEnergyKcal: (grams / 1000) * energy,
+            dailyCalciumG: grams * (calcium / 100),
+            dailyPhosphorusG: grams * (phosphorus / 100),
+            dailyFiberG: grams * (fiber / 100)
+          };
+        }
+
+        // Modo formulación por ingredientes
+        const list = Array.isArray(feed.ingredients) ? feed.ingredients : [];
+        const totalGrams = list.reduce((sum, ing) => sum + Math.max(0, safeNum(ing.grams, 0)), 0);
+
+        let wProtein = 0;
+        let wEnergy = 0;
+        let wCalcium = 0;
+        let wPhosphorus = 0;
+        let wFiber = 0;
+        let dailyCost = 0;
+
+        list.forEach((ing) => {
+          const g = Math.max(0, safeNum(ing.grams, 0));
+          const frac = totalGrams > 0 ? g / totalGrams : 0;
+          wProtein += frac * safeNum(ing.protein, 0);
+          wEnergy += frac * safeNum(ing.energy, 0);
+          wCalcium += frac * safeNum(ing.calcium, 0);
+          wPhosphorus += frac * safeNum(ing.phosphorus, 0);
+          wFiber += frac * safeNum(ing.fiber, 0);
+          dailyCost += (g / 1000) * safeNum(ing.pricePerKg, 0);
+        });
+
+        return {
+          grams: totalGrams,
+          protein: totalGrams > 0 ? wProtein : 0,
+          energy: totalGrams > 0 ? wEnergy : 0,
+          calcium: totalGrams > 0 ? wCalcium : 0,
+          phosphorus: totalGrams > 0 ? wPhosphorus : 0,
+          fiber: totalGrams > 0 ? wFiber : 0,
+          dailyCost,
+          fiveDayGrams: totalGrams * 5,
+          fiveDayCost: dailyCost * 5,
+          dailyProteinG: totalGrams * ((totalGrams > 0 ? wProtein : 0) / 100),
+          dailyEnergyKcal: (totalGrams / 1000) * (totalGrams > 0 ? wEnergy : 0),
+          dailyCalciumG: totalGrams * ((totalGrams > 0 ? wCalcium : 0) / 100),
+          dailyPhosphorusG: totalGrams * ((totalGrams > 0 ? wPhosphorus : 0) / 100),
+          dailyFiberG: totalGrams * ((totalGrams > 0 ? wFiber : 0) / 100)
+        };
+      }
+
+      // Calcula estadísticas de un bloque de 5 días para un alimento dado ('A' o 'B')
+      function computeFeedPeriodStats(feedCode) {
+        const rows = state.dailyLogs.filter((r) => r.assignedFeed === feedCode);
+        const count = rows.length || 1;
+
+        const avgIntake = rows.reduce((s, r) => s + safeNum(r.intakeGrams, 0), 0) / count;
+        const totalIntake5d = rows.reduce((s, r) => s + safeNum(r.intakeGrams, 0), 0);
+        const avgWeight = rows.reduce((s, r) => s + safeNum(r.weightAvg, 0), 0) / count;
+
+        const firstWeight = rows.length > 0 ? safeNum(rows[0].weightAvg, 0) : 0;
+        const lastWeight = rows.length > 0 ? safeNum(rows[rows.length - 1].weightAvg, 0) : 0;
+        const weightChange = lastWeight - firstWeight;
+
+        const totalEggs = rows.reduce((s, r) => s + safeNum(r.eggs, 0), 0);
+        const avgEggsPerDay = totalEggs / count;
+        const avgWater = rows.reduce((s, r) => s + safeNum(r.waterMl, 0), 0) / count;
+        const avgBehavior = rows.reduce((s, r) => s + safeNum(r.behaviorScore, 0), 0) / count;
+
+        const feedEval = evaluateFeed(state.feeds[feedCode]);
+        const estCost5d = (totalIntake5d / 1000) * getEffectivePricePerKg(state.feeds[feedCode]);
+
+        return {
+          code: feedCode,
+          daysCount: rows.length,
+          avgIntake,
+          totalIntake5d,
+          avgWeight,
+          firstWeight,
+          lastWeight,
+          weightChange,
+          totalEggs,
+          avgEggsPerDay,
+          avgWater,
+          avgBehavior,
+          estCost5d,
+          nutrition: feedEval
+        };
+      }
+
+      function getEffectivePricePerKg(feed) {
+        if (feed.mode === 'direct') return safeNum(feed.directProfile?.pricePerKg, 0);
+        const totalG = (feed.ingredients || []).reduce((s, i) => s + Math.max(0, safeNum(i.grams, 0)), 0);
+        if (totalG <= 0) return 0;
+        const costForTotalG = (feed.ingredients || []).reduce((s, i) => s + (Math.max(0, safeNum(i.grams, 0)) / 1000) * safeNum(i.pricePerKg, 0), 0);
+        return (costForTotalG / totalG) * 1000;
+      }
+
+      // Renderizado general
+      function renderAll() {
+        renderTrialDesign();
+        renderRequirements();
+        renderFeedsSection();
+        renderDailyLogsTable();
+        renderComparisonSection();
+      }
+
+      function renderTrialDesign() {
+        const orderSel = document.getElementById('order-select');
+        const stageSel = document.getElementById('stage-select');
+        const intakeInp = document.getElementById('intake-per-bird-input');
+        const hintEl = document.getElementById('target-two-birds-hint');
+        const summaryEl = document.getElementById('period-sequence-summary');
+
+        if (orderSel) orderSel.value = state.order;
+        if (stageSel) stageSel.value = state.stage;
+        if (intakeInp && document.activeElement !== intakeInp) {
+          intakeInp.value = state.intakePerBird;
+        }
+
+        const twoBirdsTarget = safeNum(state.intakePerBird, 24) * 2;
+        if (hintEl) {
+          hintEl.textContent = `Meta 2 aves: ${twoBirdsTarget.toFixed(1)} g/día (${(twoBirdsTarget * 5).toFixed(0)} g / 5 días)`;
+        }
+
+        const p1Feed = state.order[0];
+        const p2Feed = state.order[1];
+        const name1 = state.feeds[p1Feed]?.name || `Alimento ${p1Feed}`;
+        const name2 = state.feeds[p2Feed]?.name || `Alimento ${p2Feed}`;
+
+        if (summaryEl) {
+          summaryEl.innerHTML = `
+            <div><span class="font-bold text-emerald-800">Periodo 1 (Días 1–5):</span> Alimento ${p1Feed} — ${escapeHtml(name1)}</div>
+            <div><span class="font-bold text-amber-800">Periodo 2 (Días 6–10):</span> Alimento ${p2Feed} — ${escapeHtml(name2)}</div>
+          `;
+        }
+      }
+
+      function renderRequirements() {
+        const labelEl = document.getElementById('req-stage-label');
+        const gridEl = document.getElementById('requirements-grid');
+        if (!gridEl) return;
+
+        const req = state.requirements[state.stage] || DEFAULT_REQUIREMENTS.postura;
+        if (labelEl) labelEl.textContent = req.label;
+
+        const keys = ['protein', 'energy', 'calcium', 'phosphorus', 'fiber'];
+        gridEl.innerHTML = keys.map((k) => {
+          const item = req[k];
+          const step = k === 'energy' ? '10' : '0.05';
+          return `
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-slate-800">${escapeHtml(item.name)}</span>
+                <span class="text-[11px] font-semibold text-slate-500">${escapeHtml(item.unit)}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] text-slate-500 mb-0.5">Mín</label>
+                  <input type="number" step="${step}" data-req-k="${k}" data-bound="min" value="${item.min}"
+                    class="req-field w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-600" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-500 mb-0.5">Máx</label>
+                  <input type="number" step="${step}" data-req-k="${k}" data-bound="max" value="${item.max}"
+                    class="req-field w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-600" />
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        gridEl.querySelectorAll('.req-field').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const k = e.target.getAttribute('data-req-k');
+            const bound = e.target.getAttribute('data-bound');
+            state.requirements[state.stage][k][bound] = safeNum(e.target.value, 0);
+            saveState();
+            renderComparisonSection();
+          });
+        });
+      }
+
+      function renderFeedsSection() {
+        const tabA = document.getElementById('tab-feed-A');
+        const tabB = document.getElementById('tab-feed-B');
+        const sideBySideEl = document.getElementById('feeds-side-by-side');
+        const editorEl = document.getElementById('active-feed-editor');
+
+        if (tabA && tabB) {
+          tabA.className = `px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer ${state.activeFeedTab === 'A' ? 'tab-btn-active' : 'text-slate-700 hover:text-slate-900'}`;
+          tabB.className = `px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer ${state.activeFeedTab === 'B' ? 'tab-btn-active' : 'text-slate-700 hover:text-slate-900'}`;
+        }
+
+        const evalA = evaluateFeed(state.feeds.A);
+        const evalB = evaluateFeed(state.feeds.B);
+
+        if (sideBySideEl) {
+          sideBySideEl.innerHTML = [
+            { code: 'A', feed: state.feeds.A, ev: evalA, accent: 'border-emerald-200 bg-emerald-50/40', badge: 'bg-emerald-100 text-emerald-900' },
+            { code: 'B', feed: state.feeds.B, ev: evalB, accent: 'border-amber-200 bg-amber-50/40', badge: 'bg-amber-100 text-amber-950' }
+          ].map(({ code, feed, ev, accent, badge }) => `
+            <div class="rounded-2xl border ${accent} p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold ${badge} mb-1">Alimento ${code}</span>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(feed.name)}</h3>
+                </div>
+                <div class="text-right">
+                  <div class="text-sm font-extrabold text-slate-900">${ev.grams.toFixed(1)} g/día</div>
+                  <div class="text-[11px] text-slate-500">Acum. 5 días: ${ev.fiveDayGrams.toFixed(0)} g (2 aves)</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
+                <div class="bg-white/90 rounded-xl p-2 border border-slate-200/70">
+                  <div class="text-[10px] text-slate-500 font-semibold">Proteína</div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-900">${ev.protein.toFixed(1)}%</div>
+                </div>
+                <div class="bg-white/90 rounded-xl p-2 border border-slate-200/70">
+                  <div class="text-[10px] text-slate-500 font-semibold">Energía</div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-900">${Math.round(ev.energy)}</div>
+                </div>
+                <div class="bg-white/90 rounded-xl p-2 border border-slate-200/70">
+                  <div class="text-[10px] text-slate-500 font-semibold">Calcio</div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-900">${ev.calcium.toFixed(2)}%</div>
+                </div>
+                <div class="bg-white/90 rounded-xl p-2 border border-slate-200/70">
+                  <div class="text-[10px] text-slate-500 font-semibold">Fósforo</div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-900">${ev.phosphorus.toFixed(2)}%</div>
+                </div>
+                <div class="bg-white/90 rounded-xl p-2 border border-slate-200/70 col-span-2 sm:col-span-1">
+                  <div class="text-[10px] text-slate-500 font-semibold">Fibra</div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-900">${ev.fiber.toFixed(1)}%</div>
+                </div>
+              </div>
+
+              <div class="text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/60">
+                <span>Aporte 5 días (2 aves): <strong>${(ev.dailyProteinG * 5).toFixed(1)} g PC</strong> · <strong>${Math.round(ev.dailyEnergyKcal * 5)} kcal</strong></span>
+                <span>Costo 5 días: <strong>$${ev.fiveDayCost.toFixed(2)}</strong></span>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        if (!editorEl) return;
+        const activeCode = state.activeFeedTab;
+        const feed = state.feeds[activeCode];
+
+        if (feed.mode === 'direct') {
+          const dp = feed.directProfile;
+          editorEl.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+              <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-2">
+                <label class="text-xs font-bold text-slate-700">Nombre Alimento ${activeCode}:</label>
+                <input type="text" id="active-feed-name" value="${escapeHtml(feed.name)}"
+                  class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-900 outline-none focus:border-emerald-600" />
+              </div>
+              <div class="inline-flex rounded-xl bg-white border border-slate-300 p-0.5 self-start">
+                <button type="button" data-mode="ingredients" class="feed-mode-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Por ingredientes</button>
+                <button type="button" data-mode="direct" class="feed-mode-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white cursor-pointer">Perfil directo</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ración 2 aves (g/día)</label>
+                <input type="number" step="0.5" min="1" data-dp="grams" value="${feed.dailyGramsTwoBirds}"
+                  class="dp-grams-input w-full rounded-xl border border-emerald-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-900 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Proteína (%)</label>
+                <input type="number" step="0.1" data-dp="protein" value="${dp.protein}"
+                  class="dp-field w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-900 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Energía (kcal/kg)</label>
+                <input type="number" step="10" data-dp="energy" value="${dp.energy}"
+                  class="dp-field w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-900 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Calcio (%)</label>
+                <input type="number" step="0.01" data-dp="calcium" value="${dp.calcium}"
+                  class="dp-field w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-900 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Fósforo disp (%)</label>
+                <input type="number" step="0.01" data-dp="phosphorus" value="${dp.phosphorus}"
+                  class="dp-field w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-900 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Fibra (%)</label>
+                <input type="number" step="0.1" data-dp="fiber" value="${dp.fiber}"
+                  class="dp-field w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-900 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Precio / kg ($)</label>
+                <input type="number" step="0.05" data-dp="pricePerKg" value="${dp.pricePerKg}"
+                  class="dp-field w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-900 outline-none" />
+              </div>
+            </div>
+          `;
+        } else {
+          const totalG = feed.ingredients.reduce((s, i) => s + Math.max(0, safeNum(i.grams, 0)), 0);
+          editorEl.innerHTML = `
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+              <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-2">
+                <label class="text-xs font-bold text-slate-700">Nombre Alimento ${activeCode}:</label>
+                <input type="text" id="active-feed-name" value="${escapeHtml(feed.name)}"
+                  class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-900 outline-none focus:border-emerald-600" />
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <div class="inline-flex rounded-xl bg-white border border-slate-300 p-0.5">
+                  <button type="button" data-mode="ingredients" class="feed-mode-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white cursor-pointer">Por ingredientes</button>
+                  <button type="button" data-mode="direct" class="feed-mode-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Perfil directo</button>
+                </div>
+                <button type="button" id="btn-add-feed-ing" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">+ Ingrediente</button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+                <thead class="bg-slate-50 text-slate-600 font-semibold">
+                  <tr>
+                    <th class="py-2.5 px-3 min-w-[165px]">Ingrediente</th>
+                    <th class="py-2.5 px-2.5 min-w-[100px]">Gramos (2 aves)</th>
+                    <th class="py-2.5 px-2.5 min-w-[75px]">Incl. %</th>
+                    <th class="py-2.5 px-2.5 min-w-[75px]">PC %</th>
+                    <th class="py-2.5 px-2.5 min-w-[95px]">EM kcal/kg</th>
+                    <th class="py-2.5 px-2.5 min-w-[75px]">Ca %</th>
+                    <th class="py-2.5 px-2.5 min-w-[80px]">P disp %</th>
+                    <th class="py-2.5 px-2.5 min-w-[75px]">Fibra %</th>
+                    <th class="py-2.5 px-2.5 min-w-[85px]">$/kg</th>
+                    <th class="py-2.5 px-2 w-8 text-center"></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${feed.ingredients.map((ing, idx) => {
+                    const inc = totalG > 0 ? ((Math.max(0, safeNum(ing.grams, 0)) / totalG) * 100).toFixed(1) : '0.0';
+                    return `
+                      <tr>
+                        <td class="py-2 px-3"><input type="text" data-idx="${idx}" data-f="name" value="${escapeHtml(ing.name)}" class="ing-txt w-full rounded-lg border border-slate-200 px-2 py-1 text-xs font-medium" /></td>
+                        <td class="py-2 px-2.5"><input type="number" step="0.1" min="0" data-idx="${idx}" data-f="grams" value="${ing.grams}" class="ing-n w-20 rounded-lg border border-emerald-300 bg-emerald-50/40 px-2 py-1 text-xs font-bold" /></td>
+                        <td class="py-2 px-2.5 text-slate-600 font-medium">${inc}%</td>
+                        <td class="py-2 px-2.5"><input type="number" step="0.1" min="0" data-idx="${idx}" data-f="protein" value="${ing.protein}" class="ing-n w-16 rounded-lg border border-slate-200 px-2 py-1 text-xs" /></td>
+                        <td class="py-2 px-2.5"><input type="number" step="10" min="0" data-idx="${idx}" data-f="energy" value="${ing.energy}" class="ing-n w-20 rounded-lg border border-slate-200 px-2 py-1 text-xs" /></td>
+                        <td class="py-2 px-2.5"><input type="number" step="0.01" min="0" data-idx="${idx}" data-f="calcium" value="${ing.calcium}" class="ing-n w-16 rounded-lg border border-slate-200 px-2 py-1 text-xs" /></td>
+                        <td class="py-2 px-2.5"><input type="number" step="0.01" min="0" data-idx="${idx}" data-f="phosphorus" value="${ing.phosphorus}" class="ing-n w-16 rounded-lg border border-slate-200 px-2 py-1 text-xs" /></td>
+                        <td class="py-2 px-2.5"><input type="number" step="0.1" min="0" data-idx="${idx}" data-f="fiber" value="${ing.fiber}" class="ing-n w-16 rounded-lg border border-slate-200 px-2 py-1 text-xs" /></td>
+                        <td class="py-2 px-2.5"><input type="number" step="0.05" min="0" data-idx="${idx}" data-f="pricePerKg" value="${ing.pricePerKg}" class="ing-n w-20 rounded-lg border border-slate-200 px-2 py-1 text-xs" /></td>
+                        <td class="py-2 px-2 text-center"><button type="button" data-del="${idx}" class="del-ing text-slate-400 hover:text-rose-600 font-bold cursor-pointer">✕</button></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        bindFeedEditorEvents();
+      }
+
+      function bindFeedEditorEvents() {
+        const activeCode = state.activeFeedTab;
+        const feed = state.feeds[activeCode];
+
+        document.getElementById('active-feed-name')?.addEventListener('change', (e) => {
+          feed.name = e.target.value.trim() || `Alimento ${activeCode}`;
+          saveState();
+          renderTrialDesign();
+          renderFeedsSection();
+          renderDailyLogsTable();
+          renderComparisonSection();
+        });
+
+        document.querySelectorAll('.feed-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const newMode = e.currentTarget.getAttribute('data-mode');
+            if (newMode === 'direct' && feed.mode !== 'direct') {
+              const ev = evaluateFeed(feed);
+              feed.dailyGramsTwoBirds = ev.grams || 48;
+              feed.directProfile = {
+                protein: Number(ev.protein.toFixed(2)),
+                energy: Math.round(ev.energy),
+                calcium: Number(ev.calcium.toFixed(2)),
+                phosphorus: Number(ev.phosphorus.toFixed(2)),
+                fiber: Number(ev.fiber.toFixed(2)),
+                pricePerKg: Number(getEffectivePricePerKg(feed).toFixed(2))
+              };
+            }
+            feed.mode = newMode;
+            saveState();
+            renderFeedsSection();
+            renderComparisonSection();
+          });
+        });
+
+        document.querySelector('.dp-grams-input')?.addEventListener('change', (e) => {
+          feed.dailyGramsTwoBirds = Math.max(0, safeNum(e.target.value, 48));
+          saveState();
+          renderFeedsSection();
+          renderComparisonSection();
+        });
+
+        document.querySelectorAll('.dp-field').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const k = e.target.getAttribute('data-dp');
+            feed.directProfile[k] = Math.max(0, safeNum(e.target.value, 0));
+            saveState();
+            renderFeedsSection();
+            renderComparisonSection();
+          });
+        });
+
+        document.querySelectorAll('.ing-txt').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const idx = Number(e.target.getAttribute('data-idx'));
+            if (feed.ingredients[idx]) {
+              feed.ingredients[idx].name = e.target.value.trim() || 'Ingrediente';
+              saveState();
+            }
+          });
+        });
+
+        document.querySelectorAll('.ing-n').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const idx = Number(e.target.getAttribute('data-idx'));
+            const f = e.target.getAttribute('data-f');
+            if (feed.ingredients[idx] && f) {
+              feed.ingredients[idx][f] = Math.max(0, safeNum(e.target.value, 0));
+              saveState();
+              renderFeedsSection();
+              renderComparisonSection();
+            }
+          });
+        });
+
+        document.getElementById('btn-add-feed-ing')?.addEventListener('click', () => {
+          feed.ingredients.push({
+            name: 'Nuevo insumo',
+            grams: 2.0,
+            protein: 14.0,
+            energy: 2500,
+            calcium: 0.1,
+            phosphorus: 0.1,
+            fiber: 3.0,
+            pricePerKg: 2.0
+          });
+          saveState();
+          renderFeedsSection();
+          renderComparisonSection();
+        });
+
+        document.querySelectorAll('.del-ing').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const idx = Number(e.currentTarget.getAttribute('data-del'));
+            if (feed.ingredients.length <= 1) {
+              showToast('Debe quedar al menos 1 ingrediente.', 'warning');
+              return;
+            }
+            feed.ingredients.splice(idx, 1);
+            saveState();
+            renderFeedsSection();
+            renderComparisonSection();
+          });
+        });
+      }
+
+      // Renderiza la tabla de registro diario para los 10 días (Días 1–5 y Días 6–10)
+      function renderDailyLogsTable() {
+        const tbody = document.getElementById('daily-log-tbody');
+        if (!tbody) return;
+
+        tbody.innerHTML = state.dailyLogs.map((row, idx) => {
+          const isBlock2Start = row.day === 6;
+          const dividerClass = isBlock2Start ? 'border-t-4 border-amber-400' : '';
+          const feedBadge = row.assignedFeed === 'A'
+            ? '<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 font-bold">P' + row.period + ' · Alim. A</span>'
+            : '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-950 font-bold">P' + row.period + ' · Alim. B</span>';
+
+          return `
+            <tr class="${dividerClass} hover:bg-slate-50/70">
+              <td class="py-2 px-2.5 font-bold text-slate-900 whitespace-nowrap">Día ${row.day}</td>
+              <td class="py-2 px-2.5 whitespace-nowrap">${feedBadge}</td>
+              <td class="py-2 px-2.5">
+                <input type="number" step="0.5" min="0" data-idx="${idx}" data-field="intakeGrams" value="${row.intakeGrams}"
+                  class="log-num w-20 rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-600" />
+              </td>
+              <td class="py-2 px-2.5">
+                <input type="number" step="0.5" min="10" data-idx="${idx}" data-field="weightAvg" value="${row.weightAvg}"
+                  class="log-num w-20 rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-600" />
+              </td>
+              <td class="py-2 px-2.5">
+                <input type="number" step="1" min="0" max="20" data-idx="${idx}" data-field="eggs" value="${row.eggs}"
+                  class="log-num w-16 rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-600" />
+              </td>
+              <td class="py-2 px-2.5">
+                <input type="number" step="1" min="0" data-idx="${idx}" data-field="waterMl" value="${row.waterMl}"
+                  class="log-num w-20 rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-600" />
+              </td>
+              <td class="py-2 px-2.5">
+                <select data-idx="${idx}" data-field="health" class="log-txt rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 outline-none">
+                  <option value="Normal (0 mort.)" ${row.health === 'Normal (0 mort.)' ? 'selected' : ''}>Normal (0 mort.)</option>
+                  <option value="Observación leve" ${row.health === 'Observación leve' ? 'selected' : ''}>Observación leve</option>
+                  <option value="Estrés / Picaje" ${row.health === 'Estrés / Picaje' ? 'selected' : ''}>Estrés / Picaje</option>
+                  <option value="Mortalidad / Baja" ${row.health === 'Mortalidad / Baja' ? 'selected' : ''}>Mortalidad / Baja</option>
+                </select>
+              </td>
+              <td class="py-2 px-2.5">
+                <input type="number" step="0.1" min="1" max="5" data-idx="${idx}" data-field="behaviorScore" value="${row.behaviorScore}"
+                  class="log-num w-16 rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold text-slate-900 outline-none focus:border-emerald-600" />
+              </td>
+              <td class="py-2 px-2.5">
+                <input type="text" data-idx="${idx}" data-field="notes" value="${escapeHtml(row.notes)}" placeholder="Observaciones..."
+                  class="log-txt w-full min-w-[200px] rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-700 outline-none focus:border-emerald-600" />
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('.log-num').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const idx = Number(e.target.getAttribute('data-idx'));
+            const field = e.target.getAttribute('data-field');
+            if (!state.dailyLogs[idx] || !field) return;
+            let v = Math.max(0, safeNum(e.target.value, 0));
+            if (field === 'behaviorScore') {
+              v = Math.min(5, Math.max(1, v || 3));
+            }
+            if (field === 'eggs') {
+              v = Math.round(v);
+            }
+            state.dailyLogs[idx][field] = v;
+            saveState();
+            renderComparisonSection();
+          });
+        });
+
+        tbody.querySelectorAll('.log-txt').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const idx = Number(e.target.getAttribute('data-idx'));
+            const field = e.target.getAttribute('data-field');
+            if (!state.dailyLogs[idx] || !field) return;
+            state.dailyLogs[idx][field] = e.target.value;
+            saveState();
+            if (field === 'health') renderComparisonSection();
+          });
+        });
+      }
+
+      // Renderiza KPIs, gráficos, tabla resumen y lectura automática de los 5 días A vs 5 días B
+      function renderComparisonSection() {
+        const statsA = computeFeedPeriodStats('A');
+        const statsB = computeFeedPeriodStats('B');
+
+        renderComparisonKPIs(statsA, statsB);
+        renderSummaryTable(statsA, statsB);
+        renderInterpretation(statsA, statsB);
+        renderCharts(statsA, statsB);
+      }
+
+      function formatDiff(valA, valB, decimals = 1, suffix = '') {
+        const diff = valB - valA;
+        const pct = Math.abs(valA) > 0.0001 ? ((diff / Math.abs(valA)) * 100) : 0;
+        const sign = diff > 0 ? '+' : '';
+        const absText = `${sign}${decimals === 0 ? Math.round(diff) : diff.toFixed(decimals)}${suffix}`;
+        const pctText = `${diff > 0 ? '+' : ''}${pct.toFixed(1)}%`;
+        return { diff, pct, absText, pctText };
+      }
+
+      function renderComparisonKPIs(a, b) {
+        const grid = document.getElementById('comparison-kpis-grid');
+        if (!grid) return;
+
+        const kpis = [
+          {
+            title: 'Consumo Prom. (2 aves)',
+            valA: `${a.avgIntake.toFixed(1)} g`,
+            valB: `${b.avgIntake.toFixed(1)} g`,
+            diff: formatDiff(a.avgIntake, b.avgIntake, 1, ' g')
+          },
+          {
+            title: 'Proteína Dietaria',
+            valA: `${a.nutrition.protein.toFixed(1)}%`,
+            valB: `${b.nutrition.protein.toFixed(1)}%`,
+            diff: formatDiff(a.nutrition.protein, b.nutrition.protein, 1, ' pp')
+          },
+          {
+            title: 'Variación Peso (5d)',
+            valA: `${a.weightChange >= 0 ? '+' : ''}${a.weightChange.toFixed(1)} g`,
+            valB: `${b.weightChange >= 0 ? '+' : ''}${b.weightChange.toFixed(1)} g`,
+            diff: formatDiff(a.weightChange, b.weightChange, 1, ' g')
+          },
+          {
+            title: 'Huevos Acum. (5d)',
+            valA: `${a.totalEggs} und`,
+            valB: `${b.totalEggs} und`,
+            diff: formatDiff(a.totalEggs, b.totalEggs, 0, ' und')
+          },
+          {
+            title: 'Agua Prom. / Día',
+            valA: `${a.avgWater.toFixed(0)} mL`,
+            valB: `${b.avgWater.toFixed(0)} mL`,
+            diff: formatDiff(a.avgWater, b.avgWater, 0, ' mL')
+          },
+          {
+            title: 'Comportamiento (1–5)',
+            valA: `${a.avgBehavior.toFixed(2)} / 5`,
+            valB: `${b.avgBehavior.toFixed(2)} / 5`,
+            diff: formatDiff(a.avgBehavior, b.avgBehavior, 2, ' pts')
+          }
+        ];
+
+        grid.innerHTML = kpis.map((k) => {
+          const isPos = k.diff.diff > 0;
+          const isNeg = k.diff.diff < 0;
+          const badgeCls = isPos
+            ? 'bg-emerald-100 text-emerald-800'
+            : isNeg
+              ? 'bg-amber-100 text-amber-900'
+              : 'bg-slate-100 text-slate-700';
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 flex flex-col justify-between">
+              <div class="flex items-start justify-between gap-1">
+                <span class="text-xs font-semibold text-slate-500">${escapeHtml(k.title)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${escapeHtml(k.diff.pctText)}</span>
+              </div>
+              <div class="mt-2 space-y-1">
+                <div class="flex items-baseline justify-between text-xs">
+                  <span class="text-emerald-800 font-semibold">Alim. A:</span>
+                  <span class="font-extrabold text-slate-900">${escapeHtml(k.valA)}</span>
+                </div>
+                <div class="flex items-baseline justify-between text-xs">
+                  <span class="text-amber-800 font-semibold">Alim. B:</span>
+                  <span class="font-extrabold text-slate-900">${escapeHtml(k.valB)}</span>
+                </div>
+                <div class="text-[11px] text-slate-500 pt-1 border-t border-slate-100">
+                  Dif. (B − A): <strong>${escapeHtml(k.diff.absText)}</strong>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderSummaryTable(a, b) {
+        const tbody = document.getElementById('summary-comparison-tbody');
+        if (!tbody) return;
+
+        const rows = [
+          { label: 'Consumo promedio diario (2 codornices)', valA: a.avgIntake, valB: b.avgIntake, dec: 1, unit: ' g/día' },
+          { label: 'Consumo acumulado en 5 días (2 codornices)', valA: a.totalIntake5d, valB: b.totalIntake5d, dec: 1, unit: ' g' },
+          { label: 'Proteína cruda promedio (%)', valA: a.nutrition.protein, valB: b.nutrition.protein, dec: 2, unit: '%' },
+          { label: 'Energía metabolizable (kcal/kg)', valA: a.nutrition.energy, valB: b.nutrition.energy, dec: 0, unit: ' kcal/kg' },
+          { label: 'Calcio promedio (%)', valA: a.nutrition.calcium, valB: b.nutrition.calcium, dec: 2, unit: '%' },
+          { label: 'Fósforo disponible promedio (%)', valA: a.nutrition.phosphorus, valB: b.nutrition.phosphorus, dec: 2, unit: '%' },
+          { label: 'Fibra cruda promedio (%)', valA: a.nutrition.fiber, valB: b.nutrition.fiber, dec: 2, unit: '%' },
+          { label: 'Peso corporal promedio (g)', valA: a.avgWeight, valB: b.avgWeight, dec: 1, unit: ' g' },
+          { label: 'Cambio de peso en los 5 días (fin − inicio)', valA: a.weightChange, valB: b.weightChange, dec: 1, unit: ' g' },
+          { label: 'Producción total de huevos en 5 días', valA: a.totalEggs, valB: b.totalEggs, dec: 0, unit: ' und' },
+          { label: 'Consumo promedio diario de agua (mL)', valA: a.avgWater, valB: b.avgWater, dec: 1, unit: ' mL' },
+          { label: 'Puntaje promedio de comportamiento (1–5)', valA: a.avgBehavior, valB: b.avgBehavior, dec: 2, unit: ' / 5' },
+          { label: 'Costo estimado en 5 días (2 codornices)', valA: a.estCost5d, valB: b.estCost5d, dec: 2, unit: '', prefix: '$' }
+        ];
+
+        tbody.innerHTML = rows.map((r) => {
+          const d = formatDiff(r.valA, r.valB, r.dec, r.unit);
+          const pfx = r.prefix || '';
+          const fA = `${pfx}${r.dec === 0 ? Math.round(r.valA) : r.valA.toFixed(r.dec)}${r.unit}`;
+          const fB = `${pfx}${r.dec === 0 ? Math.round(r.valB) : r.valB.toFixed(r.dec)}${r.unit}`;
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-2.5 px-3.5 font-medium text-slate-800">${escapeHtml(r.label)}</td>
+              <td class="py-2.5 px-3.5 font-bold text-emerald-900">${escapeHtml(fA)}</td>
+              <td class="py-2.5 px-3.5 font-bold text-amber-950">${escapeHtml(fB)}</td>
+              <td class="py-2.5 px-3.5 font-semibold text-slate-700">${escapeHtml(pfx + d.absText)}</td>
+              <td class="py-2.5 px-3.5 text-slate-600">${escapeHtml(d.pctText)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderInterpretation(a, b) {
+        const box = document.getElementById('auto-interpretation-box');
+        if (!box) return;
+
+        const insights = [];
+
+        // 1. Consumo y apetito
+        const intakeDiffPct = a.avgIntake > 0 ? ((b.avgIntake - a.avgIntake) / a.avgIntake) * 100 : 0;
+        if (Math.abs(intakeDiffPct) < 2.5) {
+          insights.push(`• <strong>Consumo de alimento:</strong> Las 2 codornices mantuvieron un consumo muy similar en ambos bloques de 5 días (${a.avgIntake.toFixed(1)} g/día con Alimento A vs. ${b.avgIntake.toFixed(1)} g/día con Alimento B).`);
+        } else if (intakeDiffPct < 0) {
+          insights.push(`• <strong>Consumo de alimento:</strong> Se observó un menor consumo promedio con <strong>Alimento B</strong> (${b.avgIntake.toFixed(1)} g/día frente a ${a.avgIntake.toFixed(1)} g/día con Alimento A, una diferencia de ${intakeDiffPct.toFixed(1)}%), lo que sugiere menor palatabilidad, adaptación al cambio o mayor saciedad por fibra.`);
+        } else {
+          insights.push(`• <strong>Consumo de alimento:</strong> El consumo promedio fue mayor con <strong>Alimento B</strong> (${b.avgIntake.toFixed(1)} g/día frente a ${a.avgIntake.toFixed(1)} g/día con Alimento A, +${intakeDiffPct.toFixed(1)}%).`);
+        }
+
+        // 2. Comportamiento y salud
+        const behDiff = b.avgBehavior - a.avgBehavior;
+        if (Math.abs(behDiff) < 0.2) {
+          insights.push(`• <strong>Comportamiento:</strong> El puntaje de comportamiento se mantuvo estable entre periodos (Alimento A: ${a.avgBehavior.toFixed(2)}/5 · Alimento B: ${b.avgBehavior.toFixed(2)}/5).`);
+        } else if (behDiff < 0) {
+          insights.push(`• <strong>Comportamiento:</strong> El puntaje de comportamiento bajó durante los 5 días con <strong>Alimento B</strong> (${b.avgBehavior.toFixed(2)}/5 frente a ${a.avgBehavior.toFixed(2)}/5 con Alimento A). Revise las observaciones diarias (apetito, picaje o consistencia de excretas) y el aporte de proteína/energía.`);
+        } else {
+          insights.push(`• <strong>Comportamiento:</strong> Mejor puntaje de comportamiento con <strong>Alimento B</strong> (${b.avgBehavior.toFixed(2)}/5 frente a ${a.avgBehavior.toFixed(2)}/5 con Alimento A).`);
+        }
+
+        // 3. Peso y postura
+        insights.push(`• <strong>Peso y postura (5 días):</strong> Con Alimento A la variación de peso fue de <strong>${a.weightChange >= 0 ? '+' : ''}${a.weightChange.toFixed(1)} g</strong> y se registraron <strong>${a.totalEggs} huevos</strong>; con Alimento B la variación de peso fue de <strong>${b.weightChange >= 0 ? '+' : ''}${b.weightChange.toFixed(1)} g</strong> y se registraron <strong>${b.totalEggs} huevos</strong>.`);
+
+        // 4. Balance nutricional frente a la etapa
+        const req = state.requirements[state.stage] || DEFAULT_REQUIREMENTS.postura;
+        const checkRange = (val, r) => val < r.min ? `bajo (${val.toFixed(1)} < ${r.min})` : (val > r.max ? `alto (${val.toFixed(1)} > ${r.max})` : `dentro del rango (${r.min}–${r.max})`);
+        insights.push(`• <strong>Adecuación nutricional (${req.label}):</strong> Alimento A presenta proteína ${checkRange(a.nutrition.protein, req.protein)} y calcio ${checkRange(a.nutrition.calcium, req.calcium)}; Alimento B presenta proteína ${checkRange(b.nutrition.protein, req.protein)} y calcio ${checkRange(b.nutrition.calcium, req.calcium)}.`);
+
+        box.innerHTML = insights.map((p) => `<p class="rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5">${p}</p>`).join('');
+      }
+
+      // Gráficos con Chart.js y respaldo visual automático si Chart.js no cargó
+      function renderCharts(statsA, statsB) {
+        const metricKey = document.getElementById('daily-chart-metric')?.value || 'intake';
+        const periodMode = document.getElementById('period-chart-mode')?.value || 'behavior_intake';
+
+        const labels = state.dailyLogs.map((r) => `Día ${r.day} (${r.assignedFeed})`);
+        const metricFieldMap = {
+          intake: 'intakeGrams',
+          weight: 'weightAvg',
+          behavior: 'behaviorScore',
+          eggs: 'eggs',
+          water: 'waterMl'
+        };
+        const field = metricFieldMap[metricKey] || 'intakeGrams';
+        const series = state.dailyLogs.map((r) => safeNum(r[field], 0));
+        const pointColors = state.dailyLogs.map((r) => r.assignedFeed === 'A' ? '#059669' : '#d97706');
+
+        // Línea divisoria vertical entre Día 5 y Día 6 (índice 4.5)
+        const day5DividerPlugin = {
+          id: 'day5Divider',
+          afterDraw(chart) {
+            const { ctx, chartArea, scales } = chart;
+            if (!chartArea || !scales.x) return;
+            const xPos = scales.x.getPixelForValue(4.5);
+            ctx.save();
+            ctx.beginPath();
+            ctx.setLineDash([6, 5]);
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#ef4444';
+            ctx.moveTo(xPos, chartArea.top);
+            ctx.lineTo(xPos, chartArea.bottom);
+            ctx.stroke();
+
+            ctx.fillStyle = '#b91c1c';
+            ctx.font = 'bold 11px Inter, sans-serif';
+            ctx.fillText('Cambio (Día 5 → 6)', Math.min(xPos + 6, chartArea.right - 115), chartArea.top + 14);
+            ctx.restore();
+          }
+        };
+
+        if (typeof Chart !== 'undefined') {
+          const dCtx = document.getElementById('daily-evolution-canvas')?.getContext('2d');
+          if (dCtx) {
+            if (dailyChartInstance) dailyChartInstance.destroy();
+            dailyChartInstance = new Chart(dCtx, {
+              type: 'line',
+              data: {
+                labels,
+                datasets: [{
+                  label: 'Registro diario (2 codornices)',
+                  data: series,
+                  borderColor: '#0f172a',
+                  backgroundColor: 'rgba(15, 23, 42, 0.08)',
+                  pointBackgroundColor: pointColors,
+                  pointBorderColor: pointColors,
+                  pointRadius: 5,
+                  tension: 0.25,
+                  fill: true
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: metricKey === 'eggs' } }
+              },
+              plugins: [day5DividerPlugin]
+            });
+          }
+
+          const pCtx = document.getElementById('period-averages-canvas')?.getContext('2d');
+          if (pCtx) {
+            if (periodChartInstance) periodChartInstance.destroy();
+            let pLabels = [];
+            let dataA = [];
+            let dataB = [];
+
+            if (periodMode === 'nutrition') {
+              pLabels = ['Proteína (%)', 'Calcio (%)', 'Fósforo (%)', 'Fibra (%)'];
+              dataA = [statsA.nutrition.protein, statsA.nutrition.calcium, statsA.nutrition.phosphorus, statsA.nutrition.fiber];
+              dataB = [statsB.nutrition.protein, statsB.nutrition.calcium, statsB.nutrition.phosphorus, statsB.nutrition.fiber];
+            } else if (periodMode === 'energy') {
+              pLabels = ['Energía (×100 kcal/kg)'];
+              dataA = [Number((statsA.nutrition.energy / 100).toFixed(1))];
+              dataB = [Number((statsB.nutrition.energy / 100).toFixed(1))];
+            } else {
+              pLabels = ['Consumo prom. (g)', 'Agua prom. (mL)', 'Comportamiento (1–5)'];
+              dataA = [Number(statsA.avgIntake.toFixed(1)), Number(statsA.avgWater.toFixed(1)), Number(statsA.avgBehavior.toFixed(2))];
+              dataB = [Number(statsB.avgIntake.toFixed(1)), Number(statsB.avgWater.toFixed(1)), Number(statsB.avgBehavior.toFixed(2))];
+            }
+
+            periodChartInstance = new Chart(pCtx, {
+              type: 'bar',
+              data: {
+                labels: pLabels,
+                datasets: [
+                  { label: '5 Días Alimento A', data: dataA, backgroundColor: '#10b981', borderRadius: 6 },
+                  { label: '5 Días Alimento B', data: dataB, backgroundColor: '#f59e0b', borderRadius: 6 }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true } }
+              }
+            });
+          }
+        } else {
+          // Respaldo limpio si Chart.js no está disponible sin conexión
+          renderFallbackBars(statsA, statsB, field);
+        }
+      }
+
+      function renderFallbackBars(statsA, statsB, field) {
+        const dWrap = document.getElementById('daily-chart-wrapper');
+        const pWrap = document.getElementById('period-chart-wrapper');
+        if (dWrap) {
+          const maxV = Math.max(1, ...state.dailyLogs.map((r) => safeNum(r[field], 0)));
+          dWrap.innerHTML = `<div class="h-full flex items-end gap-1.5 pt-4">${
+            state.dailyLogs.map((r) => {
+              const v = safeNum(r[field], 0);
+              const pct = Math.max(5, Math.round((v / maxV) * 100));
+              const clr = r.assignedFeed === 'A' ? 'bg-emerald-500' : 'bg-amber-500';
+              const div = r.day === 6 ? 'border-l-2 border-rose-500 pl-1.5' : '';
+              return `<div class="flex-1 flex flex-col items-center ${div}">
+                <span class="text-[10px] font-bold text-slate-700 mb-1">${v}</span>
+                <div class="w-full ${clr} rounded-t-md" style="height:${pct}%"></div>
+                <span class="text-[10px] text-slate-500 mt-1">D${r.day}</span>
+              </div>`;
+            }).join('')
+          }</div>`;
+        }
+        if (pWrap) {
+          pWrap.innerHTML = `<div class="h-full flex flex-col justify-center gap-4 px-2">
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1"><span>5 Días Alimento A (Consumo prom.)</span><span>${statsA.avgIntake.toFixed(1)} g</span></div>
+              <div class="h-4 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:${Math.min(100, (statsA.avgIntake / 60) * 100)}%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1"><span>5 Días Alimento B (Consumo prom.)</span><span>${statsB.avgIntake.toFixed(1)} g</span></div>
+      // Exportación JSON / CSV e importación JSON (incluye respaldo completo de ensayos guardados)
+      function exportJSON() {
+        const payload = {
+          app: 'balance_codornices_5x5',
+          exportedAt: new Date().toISOString(),
+          currentTrial: state,
+          savedTrials
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'respaldo_ensayo_codornices_5x5.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exportado respaldo completo en JSON.', 'success');
+      }
+
+      function exportCSV() {
+        const headers = ['Dia', 'Periodo', 'Alimento', 'Consumo_g_2aves', 'Peso_prom_g', 'Huevos', 'Agua_mL', 'Salud', 'Comportamiento_1_5', 'Observaciones'];
+        const csvLines = [headers.join(',')];
+        state.dailyLogs.forEach((r) => {
+          const line = [
+            r.day,
+            r.period,
+            r.assignedFeed,
+            r.intakeGrams,
+            r.weightAvg,
+            r.eggs,
+            r.waterMl,
+            `"${String(r.health || '').replace(/"/g, '""')}"`,
+            r.behaviorScore,
+            `"${String(r.notes || '').replace(/"/g, '""')}"`
+          ].join(',');
+          csvLines.push(line);
+        });
+        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'registro_diario_codornices_5x5.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exportado registro diario en CSV.', 'success');
+      }
+
+      function handleImportJSON(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            const candidateTrial = parsed?.currentTrial || parsed;
+            if (!candidateTrial || !Array.isArray(candidateTrial.dailyLogs) || candidateTrial.dailyLogs.length !== 10) {
+              showToast('El archivo JSON no tiene una estructura válida de 10 días.', 'warning');
+              return;
+            }
+            state = normalizeState(candidateTrial, createInitialState(false));
+            if (Array.isArray(parsed?.savedTrials)) {
+              savedTrials = parsed.savedTrials;
+              persistVault();
+            }
+            saveState(false);
+            renderAll();
+            showToast('Respaldo JSON importado y guardado correctamente.', 'success');
+          } catch (err) {
+            console.error(err);
+            showToast('Error al leer el archivo JSON.', 'warning');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function initEvents() {
+        document.getElementById('btn-save-now')?.addEventListener('click', () => {
+          saveState(true);
+        });
+
+        document.getElementById('trial-name-input')?.addEventListener('change', (e) => {
+          state.trialName = e.target.value.trim() || 'Ensayo 5+5 días';
+          saveState(false);
+          renderTrialsVault();
+        });
+
+        document.getElementById('btn-new-clean-trial')?.addEventListener('click', () => {
+          requestConfirmation('¿Iniciar un nuevo ensayo limpio de 5+5 días? (El ensayo actual queda guardado automáticamente en el navegador).', () => {
+            state = createInitialState(false);
+            state.trialName = `Nuevo ensayo (${formatDateTimeNow()})`;
+            saveState(false);
+            renderAll();
+            showToast('Nuevo ensayo limpio listo para registrar.', 'success');
+          });
+        });
+
+        document.getElementById('btn-save-trial-snapshot')?.addEventListener('click', saveCurrentTrialToVault);
+
+        document.getElementById('btn-load-trial-snapshot')?.addEventListener('click', () => {
+          const selId = document.getElementById('saved-trials-select')?.value || '';
+          loadTrialFromVaultById(selId);
+        });
+
+        document.getElementById('btn-delete-trial-snapshot')?.addEventListener('click', () => {
+          const selId = document.getElementById('saved-trials-select')?.value || '';
+          deleteTrialFromVaultById(selId);
+        });
+
+        document.getElementById('tab-feed-A')?.addEventListener('click', () => {
+          state.activeFeedTab = 'A';
+          saveState();
+          renderFeedsSection();
+        });
+
+        document.getElementById('tab-feed-B')?.addEventListener('click', () => {
+          state.activeFeedTab = 'B';
+          saveState();
+          renderFeedsSection();
+        });
+
+        document.getElementById('order-select')?.addEventListener('change', (e) => {
+          state.order = e.target.value === 'BA' ? 'BA' : 'AB';
+          state.dailyLogs.forEach((row, idx) => {
+            row.period = idx < 5 ? 1 : 2;
+            row.assignedFeed = idx < 5 ? state.order[0] : state.order[1];
+          });
+          saveState();
+          renderAll();
+          showToast(`Secuencia actualizada: ${state.order === 'AB' ? 'A (Días 1–5) → B (Días 6–10)' : 'B (Días 1–5) → A (Días 6–10)'}`, 'info');
+        });
+
+        document.getElementById('stage-select')?.addEventListener('change', (e) => {
+          const st = e.target.value === 'inicio' ? 'inicio' : 'postura';
+          state.stage = st;
+          state.intakePerBird = DEFAULT_REQUIREMENTS[st].defaultIntakePerBird;
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('intake-per-bird-input')?.addEventListener('change', (e) => {
+          state.intakePerBird = Math.max(2, safeNum(e.target.value, 24));
+          saveState();
+          renderTrialDesign();
+        });
+
+        document.getElementById('btn-restore-stage-req')?.addEventListener('click', () => {
+          state.requirements[state.stage] = cloneDeep(DEFAULT_REQUIREMENTS[state.stage]);
+          saveState();
+          renderRequirements();
+          renderComparisonSection();
+          showToast('Rangos de referencia restaurados.', 'success');
+        });
+
+        document.getElementById('btn-load-demo')?.addEventListener('click', () => {
+          requestConfirmation('¿Cargar los datos de ejemplo de 5+5 días sobre el ensayo actual?', () => {
+            state = createInitialState(true);
+            saveState(false);
+            renderAll();
+            showToast('Ejemplo precargado de 5 días con Alimento A y 5 días con Alimento B.', 'success');
+          });
+        });
+
+        document.getElementById('btn-reset-all')?.addEventListener('click', () => {
+          requestConfirmation('¿Restablecer los datos de ejemplo en el ensayo actual?', () => {
+            state = createInitialState(true);
+            saveState(false);
+            renderAll();
+            showToast('Datos de ejemplo restablecidos.', 'info');
+          });
+        });
+
+        document.getElementById('btn-clear-daily-logs')?.addEventListener('click', () => {
+          requestConfirmation('¿Limpiar todos los registros diarios de los Días 1 al 10?', () => {
+            state.dailyLogs = createDailyLogs(state.order, false);
+            saveState(false);
+            renderDailyLogsTable();
+            renderComparisonSection();
+            showToast('Registros diarios limpiados (Días 1–10).', 'info');
+          });
+        });
+
+        document.getElementById('btn-sync-intake-from-feeds')?.addEventListener('click', () => {
+          const gA = Number(evaluateFeed(state.feeds.A).grams.toFixed(1));
+          const gB = Number(evaluateFeed(state.feeds.B).grams.toFixed(1));
+          state.dailyLogs.forEach((row) => {
+            row.intakeGrams = row.assignedFeed === 'A' ? gA : gB;
+          });
+          saveState();
+          renderDailyLogsTable();
+          renderComparisonSection();
+          showToast(`Consumo diario sincronizado (A: ${gA} g · B: ${gB} g).`, 'success');
+        });
+
+        document.getElementById('daily-chart-metric')?.addEventListener('change', () => {
+          renderComparisonSection();
+        });
+
+        document.getElementById('period-chart-mode')?.addEventListener('change', () => {
+          renderComparisonSection();
+        });
+
+        document.getElementById('btn-export-json')?.addEventListener('click', exportJSON);
+        document.getElementById('btn-export-csv')?.addEventListener('click', exportCSV);
+        document.getElementById('import-json-input')?.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (file) handleImportJSON(file);
+          e.target.value = '';
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initEvents();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
